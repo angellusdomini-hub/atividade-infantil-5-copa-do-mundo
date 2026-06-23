@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Copa do Mundo - Mouse e Teclado - Infantil 5 - 40 minutos</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  color:#15324a;
+  background:linear-gradient(135deg,#dfffe8,#e8f2ff,#fff4c7);
+}
+header{
+  background:linear-gradient(90deg,#079442,#1668c7);
+  color:white;
+  padding:16px 10px;
+  text-align:center;
+  border-bottom:8px solid #f7ce35;
+}
+header h1{margin:0;font-size:30px}
+header p{margin:5px 0;font-size:17px}
+main{max-width:1160px;margin:18px auto 40px;padding:0 12px}
+.card{
+  background:white;
+  border-radius:22px;
+  padding:18px;
+  margin-bottom:16px;
+  box-shadow:0 8px 22px rgba(0,0,0,.13);
+  border:4px solid #d5ecff;
+}
+.oculto{display:none!important}
+button{
+  border:0;
+  border-radius:16px;
+  padding:13px 18px;
+  margin:5px;
+  font-size:19px;
+  font-weight:800;
+  color:white;
+  background:#2378df;
+  cursor:pointer;
+  box-shadow:0 4px 0 rgba(0,0,0,.15);
+}
+button:hover{transform:translateY(-1px);filter:brightness(1.06)}
+button:disabled{background:#a0acb8;cursor:not-allowed;transform:none;box-shadow:none}
+.sec{background:#667085}
+.warn{background:#df8b1f}
+.okbtn{background:#239b56}
+.print{background:#7438d1}
+.inicio-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+@media(max-width:850px){.inicio-grid{grid-template-columns:1fr}}
+.info{
+  background:#fff8d6;
+  border:3px solid #f7ce35;
+  border-radius:18px;
+  padding:12px;
+  font-size:18px;
+  line-height:1.35;
+}
+.lista-alunos{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(180px,1fr));
+  gap:10px;
+  margin-top:10px;
+}
+@media(max-width:700px){.lista-alunos{grid-template-columns:1fr}}
+.aluno{
+  border:4px solid #d4e8ff;
+  background:#f3f9ff;
+  padding:14px;
+  border-radius:18px;
+  text-align:center;
+  font-size:24px;
+  font-weight:900;
+  cursor:pointer;
+  user-select:none;
+}
+.aluno:hover{transform:scale(1.02)}
+.aluno.sel{outline:6px solid #f7ce35;background:#fff6c2}
+.aluno .menor{display:block;font-size:12px;color:#456;font-weight:700;margin-top:4px}
+.nomeConfirmacao{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.55);
+  z-index:20;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+.modal{
+  max-width:620px;
+  width:100%;
+  background:white;
+  border-radius:24px;
+  padding:22px;
+  border:6px solid #f7ce35;
+  text-align:center;
+}
+.modal h2{margin-top:0;font-size:28px}
+.modal input{
+  width:100%;
+  font-size:34px;
+  text-transform:uppercase;
+  text-align:center;
+  padding:14px;
+  border:4px solid #87c3ff;
+  border-radius:16px;
+  margin:10px 0;
+  font-weight:900;
+}
+.painel{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+.badge{
+  background:#eef7ff;
+  border:3px solid #c5e2ff;
+  padding:9px 12px;
+  border-radius:15px;
+  font-size:17px;
+  font-weight:800;
+}
+.etapas{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:7px;
+  margin:13px 0;
+}
+@media(max-width:850px){.etapas{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.etapas{grid-template-columns:repeat(2,1fr)}}
+.etapa{
+  background:#edf2f7;
+  border:2px solid #c9d3df;
+  padding:7px 4px;
+  text-align:center;
+  border-radius:12px;
+  font-size:12px;
+  font-weight:800;
+}
+.etapa.ativa{background:#ffe36d;border-color:#d99b00}
+.etapa.feita{background:#bcf3ce;border-color:#2fae5f}
+.area{
+  min-height:500px;
+  border:5px dashed #9dccff;
+  border-radius:22px;
+  background:#f8fcff;
+  padding:16px;
+  position:relative;
+  overflow:hidden;
+}
+.instrucao{
+  text-align:center;
+  font-size:26px;
+  font-weight:900;
+  color:#124f88;
+  margin-bottom:6px;
+}
+.sub{
+  text-align:center;
+  color:#506070;
+  font-size:19px;
+  font-weight:700;
+  margin-bottom:12px;
+}
+.feedback{
+  min-height:36px;
+  text-align:center;
+  font-size:23px;
+  font-weight:900;
+  margin-top:10px;
+}
+.bom{color:#188a44}
+.erro{color:#c02828}
+.alvo{
+  position:absolute;
+  width:70px;
+  height:70px;
+  border-radius:50%;
+  border:5px solid #111;
+  background:#fff;
+  font-size:39px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  user-select:none;
+}
+.alvo.pequeno{width:56px;height:56px;font-size:30px;border-width:4px}
+.estrela{
+  position:absolute;
+  width:70px;
+  height:70px;
+  border-radius:22px;
+  border:4px solid #d69b00;
+  background:#ffe36d;
+  font-size:39px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  user-select:none;
+}
+.cartao{
+  position:absolute;
+  width:54px;
+  height:78px;
+  border-radius:10px;
+  background:#e54646;
+  border:5px solid #a31818;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:white;
+  font-size:30px;
+  font-weight:900;
+  cursor:pointer;
+  user-select:none;
+}
+.campo{
+  background:linear-gradient(90deg,#6ccf6a,#4caf50);
+  border:5px solid white;
+  min-height:330px;
+  border-radius:22px;
+  position:relative;
+  padding:15px;
+}
+.gol{
+  width:180px;
+  height:150px;
+  background:#eef7ff;
+  border:8px solid white;
+  border-bottom:12px solid white;
+  border-radius:18px;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:62px;
+  text-align:center;
+  flex-direction:column;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:800px){.grid2{grid-template-columns:1fr}}
+.itens,.destinos{display:grid;gap:11px}
+.peca{
+  background:#fff3a8;
+  border:4px solid #d69b00;
+  border-radius:18px;
+  padding:15px;
+  text-align:center;
+  font-size:28px;
+  font-weight:900;
+  cursor:grab;
+  user-select:none;
+}
+.destino{
+  min-height:84px;
+  border:5px dashed #239b56;
+  background:#effff3;
+  border-radius:18px;
+  padding:9px;
+  text-align:center;
+  font-size:26px;
+  font-weight:900;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+}
+.destino.ok{border-style:solid;background:#bbf1cd}
+.destino.err{border-color:#c02828;background:#ffdcdc}
+.coresSeq,.coresOpcoes,.grade{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin:14px auto;
+}
+.corQuadro{
+  width:86px;
+  height:86px;
+  border-radius:18px;
+  border:5px solid #334155;
+  cursor:pointer;
+  position:relative;
+}
+.corQuadro.pequeno{
+  width:62px;
+  height:62px;
+  cursor:default;
+}
+.corQuadro.sel{
+  outline:7px solid #ffe36d;
+}
+.corQuadro.sel::after{
+  content:attr(data-ordem);
+  position:absolute;
+  right:-8px;
+  top:-12px;
+  background:#173b62;
+  color:white;
+  border-radius:50%;
+  width:32px;
+  height:32px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:900;
+}
+.opcao{
+  min-width:110px;
+  min-height:90px;
+  border:4px solid #bddbff;
+  background:#eef7ff;
+  border-radius:20px;
+  padding:12px;
+  font-size:34px;
+  font-weight:900;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  user-select:none;
+  text-align:center;
+}
+.opcao.ok{background:#bbf1cd;border-color:#239b56}
+.opcao.err{background:#ffdcdc;border-color:#c02828}
+.modelo{
+  font-size:54px;
+  font-weight:900;
+  text-align:center;
+  background:#fff8d6;
+  border:4px solid #f7ce35;
+  border-radius:18px;
+  padding:15px;
+  margin:14px auto;
+  max-width:760px;
+  letter-spacing:6px;
+}
+.digitacao{
+  max-width:800px;
+  margin:auto;
+  text-align:center;
+}
+.digitacao input{
+  width:100%;
+  max-width:620px;
+  padding:15px;
+  border:5px solid #87c3ff;
+  border-radius:18px;
+  font-size:42px;
+  font-weight:900;
+  text-align:center;
+  text-transform:uppercase;
+}
+.selecionavel{
+  max-width:750px;
+  margin:20px auto;
+  font-size:42px;
+  line-height:1.8;
+  font-weight:900;
+  text-align:center;
+  background:#f0f8ff;
+  border:4px solid #c5e2ff;
+  border-radius:20px;
+  padding:18px;
+  user-select:text;
+}
+.bonusAviso{
+  background:#fff8d6;
+  border:4px solid #f7ce35;
+  border-radius:20px;
+  padding:12px;
+  margin:10px auto 14px;
+  max-width:820px;
+  text-align:center;
+  font-size:20px;
+  font-weight:900;
+}
+.relatorio{overflow-x:auto;margin-top:18px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border:1px solid #b8c7d9;padding:8px;text-align:left;vertical-align:top}
+th{background:#1668c7;color:white}
+tr:nth-child(even){background:#f4f8fc}
+@media print{
+  header,#telaInicio,#telaJogo,button{display:none!important}
+  body{background:white}
+  .card{box-shadow:none;border:none}
+  main{max-width:100%;margin:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Desafio da Copa do Mundo</h1>
+  <p>Mouse e Teclado para Educação Infantil — Versão reforçada para 40 minutos</p>
+  <p><strong>UNIVERSITAS, E-EI EF - 2026-1</strong> · EDUC INFANTIL - INFANTIL 5 - Tarde - A · CAMPOS DE EXPERIÊNCIAS IV - 2º Bimestre</p>
+</header>
+
+<main>
+<section class="card" id="telaInicio">
+  <h2>Escolha o aluno</h2>
+  <div class="inicio-grid">
+    <div>
+      <div class="lista-alunos" id="listaAlunos"></div>
+      <div style="text-align:center;margin-top:14px">
+        <button id="btnAbrirNome" onclick="abrirConfirmacao()" disabled>Escrever meu nome</button>
+      </div>
+    </div>
+    <div class="info">
+      <strong>Proposta da aula:</strong><br>
+      Atividade lúdica sobre Copa do Mundo para treinar:
+      <br>🖱️ clique simples, clique duplo, arrastar e soltar;
+      <br>🎯 atenção visual e coordenação motora;
+      <br>🔤 letras maiúsculas e minúsculas;
+      <br>🔢 números de 1 a 9;
+      <br>✍️ escrita do primeiro nome.
+      <br><br>
+      <strong>Duração sugerida:</strong> 40 minutos.
+      <br><br>
+      <strong>Versão reforçada:</strong> contém 18 fases principais + 7 fases bônus. Os bônus ajudam os alunos mais rápidos a continuarem praticando.
+    </div>
+  </div>
+</section>
+
+<div class="nomeConfirmacao oculto" id="modalNome">
+  <div class="modal">
+    <h2>Agora escreva seu primeiro nome</h2>
+    <p>Olhe o modelo e digite seu nome.</p>
+    <div class="modelo" id="modeloNome">NOME</div>
+    <input id="inputNome" type="text" autocomplete="off" placeholder="DIGITE AQUI">
+    <div id="avisoNome" class="feedback"></div>
+    <button class="okbtn" onclick="confirmarNome()">Começar atividade</button>
+    <button class="sec" onclick="fecharConfirmacao()">Voltar</button>
+  </div>
+</div>
+
+<section class="card oculto" id="telaJogo">
+  <div class="painel">
+    <div class="badge">Aluno: <span id="alunoPainel">---</span></div>
+    <div class="badge">Fase: <span id="faseAtual">1</span>/<span id="totalFases">25</span></div>
+    <div class="badge">Pontos: <span id="pontos">0</span></div>
+    <div class="badge">Erros na fase: <span id="errosFase">0</span></div>
+  </div>
+  <div class="etapas" id="etapas"></div>
+  <div class="area" id="area"></div>
+  <div class="feedback" id="feedback"></div>
+  <div style="text-align:center;margin-top:14px">
+    <button class="sec" onclick="voltarFase()">Voltar</button>
+    <button class="warn" onclick="repetirFase()">Reiniciar fase</button>
+    <button id="btnProxima" onclick="proximaFase()" disabled>Próxima fase</button>
+  </div>
+</section>
+
+<section class="card oculto" id="telaResultado">
+  <div style="text-align:center;font-size:20px;line-height:1.45">
+    <div style="font-size:58px">🏆</div>
+    <h2>Atividade concluída!</h2>
+    <p><strong>Aluno:</strong> <span id="nomeResultado"></span></p>
+    <p><strong>Pontuação:</strong> <span id="pontuacaoFinal"></span> de <span id="maxPontos"></span></p>
+    <p><strong>Nível geral:</strong> <span id="nivelFinal"></span></p>
+    <button class="print" onclick="window.print()">Imprimir ou salvar relatório em PDF</button>
+    <button onclick="reiniciarTudo()">Fazer novamente</button>
+  </div>
+  <div class="relatorio">
+    <h3>Relatório de proficiência</h3>
+    <div id="dadosGerais"></div>
+    <table>
+      <thead>
+        <tr>
+          <th>Fase</th>
+          <th>Habilidade observada</th>
+          <th>Tempo</th>
+          <th>Acertos</th>
+          <th>Erros</th>
+          <th>Nível</th>
+          <th>Observação pedagógica</th>
+        </tr>
+      </thead>
+      <tbody id="corpoRelatorio"></tbody>
+    </table>
+    <div class="info" id="sinteseProfessor"></div>
+  </div>
+</section>
+</main>
+
+<script>
+const alunos=[
+ {primeiro:'DERICK', completo:'DERICK FELIPE SOARES TEIXEIRA', cor:'#2f80ed'},
+ {primeiro:'HELENA', completo:'HELENA BEATRIZ PEDROSO DE LIMA', cor:'#e84393'},
+ {primeiro:'ISADORA', completo:'ISADORA CRISTINA TORIGOI DE ASSIS', cor:'#8e44ad'},
+ {primeiro:'JOAQUIM', completo:'JOAQUIM DAMASCENO DE MORAES', cor:'#e67e22'},
+ {primeiro:'MARIA CLARA', completo:'MARIA CLARA MENDES DELA COLETA', cor:'#16a085'},
+ {primeiro:'MARIA HELENA', completo:'MARIA HELENA MATOS STELA', cor:'#c0392b'},
+ {primeiro:'PEDRO', completo:'PEDRO COSTA SILVA', cor:'#27ae60'}
+];
+
+const TOTAL=25, FASES_PRINCIPAIS=18, PONTOS=2;
+const nomesFases={
+ 1:'Clique na bola',
+ 2:'Duplo clique',
+ 3:'Evite o cartão',
+ 4:'Cores da bandeira',
+ 5:'Números da torcida',
+ 6:'Arraste a bola',
+ 7:'Bola no gol',
+ 8:'Arraste as cores',
+ 9:'Arraste números',
+ 10:'Escolha a letra',
+ 11:'Maiúscula/minúscula',
+ 12:'Digite letras',
+ 13:'Digite números',
+ 14:'Complete o placar',
+ 15:'Selecione o nome',
+ 16:'Digite seu nome',
+ 17:'Sequência final',
+ 18:'Revisão da Copa',
+ 19:'Bônus: bandeiras',
+ 20:'Bônus: bolas e números',
+ 21:'Bônus: letras do nome',
+ 22:'Bônus: copie A 1 B 2',
+ 23:'Bônus: cor favorita',
+ 24:'Bônus: clique preciso',
+ 25:'Bônus: grande final'
+};
+const metas={1:10,2:7,3:8,4:5,5:7,6:5,7:5,8:4,9:6,10:6,11:6,12:7,13:6,14:5,15:1,16:1,17:8,18:8,19:8,20:8,21:6,22:4,23:2,24:12,25:12};
+let alunoSelecionado=null, nomeDigitado='', fase=1, pontos=0, inicioFase=null, relatorio={}, dragEl=null;
+
+function norm(t){return (t||'').trim().replace(/\s+/g,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();}
+function embaralhar(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;}
+function tempo(s){s=Math.round(Math.max(0,s));let m=Math.floor(s/60),r=s%60;return m?m+'min '+String(r).padStart(2,'0')+'s':r+'s';}
+
+function montarAlunos(){
+ const box=document.getElementById('listaAlunos');
+ box.innerHTML='';
+ alunos.forEach((a,i)=>{
+   const d=document.createElement('div');
+   d.className='aluno';
+   d.style.color=a.cor;
+   d.innerHTML=a.primeiro+'<span class="menor">clique no seu nome</span>';
+   d.onclick=()=>{
+     alunoSelecionado=a;
+     document.querySelectorAll('.aluno').forEach(x=>x.classList.remove('sel'));
+     d.classList.add('sel');
+     document.getElementById('btnAbrirNome').disabled=false;
+   };
+   box.appendChild(d);
+ });
+}
+function abrirConfirmacao(){
+ if(!alunoSelecionado)return;
+ document.getElementById('modeloNome').textContent=alunoSelecionado.primeiro;
+ document.getElementById('modeloNome').style.color=alunoSelecionado.cor;
+ document.getElementById('inputNome').value='';
+ document.getElementById('avisoNome').innerHTML='';
+ document.getElementById('modalNome').classList.remove('oculto');
+ setTimeout(()=>document.getElementById('inputNome').focus(),100);
+}
+function fecharConfirmacao(){document.getElementById('modalNome').classList.add('oculto')}
+function confirmarNome(){
+ const val=document.getElementById('inputNome').value;
+ if(norm(val)!==norm(alunoSelecionado.primeiro)){
+   document.getElementById('avisoNome').innerHTML='<span class="erro">Tente escrever igual ao modelo.</span>';
+   document.getElementById('inputNome').select();
+   return;
+ }
+ nomeDigitado=val.trim().toUpperCase();
+ fecharConfirmacao();
+ iniciar();
+}
+
+function iniciar(){
+ pontos=0;fase=1;criarRelatorio();
+ document.getElementById('alunoPainel').textContent=alunoSelecionado.completo;
+ document.getElementById('telaInicio').classList.add('oculto');
+ document.getElementById('telaJogo').classList.remove('oculto');
+ montarEtapas();
+ mostrarFase();
+}
+function criarRelatorio(){
+ relatorio={};
+ for(let i=1;i<=TOTAL;i++) relatorio[i]={fase:i,nome:nomesFases[i],tempo:0,acertos:0,erros:0,concluida:false,repeticoes:0};
+}
+function montarEtapas(){
+ const e=document.getElementById('etapas');e.innerHTML='';
+ for(let i=1;i<=TOTAL;i++){
+   const d=document.createElement('div');
+   d.id='e'+i;d.className='etapa';
+   d.textContent=(i>FASES_PRINCIPAIS?'★ ':'')+i+'. '+nomesFases[i].replace('Bônus: ','').split(' ')[0];
+   e.appendChild(d);
+ }
+}
+function iniciarTempo(){inicioFase=Date.now()}
+function atualizarTempo(){if(inicioFase){relatorio[fase].tempo+=Math.round((Date.now()-inicioFase)/1000);inicioFase=Date.now()}}
+function atualizarPainel(){
+ document.getElementById('faseAtual').textContent=fase;
+ document.getElementById('pontos').textContent=pontos;
+ document.getElementById('errosFase').textContent=relatorio[fase]?.erros||0;
+ for(let i=1;i<=TOTAL;i++){
+   const el=document.getElementById('e'+i); if(!el)continue;
+   el.className='etapa';
+   if(i<fase)el.classList.add('feita');
+   if(i===fase)el.classList.add('ativa');
+ }
+}
+function feedback(msg){document.getElementById('feedback').innerHTML=msg}
+function acerto(q=1){relatorio[fase].acertos+=q;atualizarPainel()}
+function erro(msg='Tente de novo com calma.'){relatorio[fase].erros++;feedback('<span class="erro">'+msg+'</span>');atualizarPainel()}
+function concluir(msg='Muito bem! Fase concluída.'){
+ if(relatorio[fase].concluida)return;
+ atualizarTempo();
+ relatorio[fase].concluida=true;
+ pontos+=PONTOS;
+ document.getElementById('btnProxima').disabled=false;
+ feedback('<span class="bom">'+msg+'</span>');
+ atualizarPainel();
+}
+function limpar(){
+ document.getElementById('area').innerHTML='';
+ feedback('');
+ document.getElementById('btnProxima').disabled=!relatorio[fase]?.concluida;
+ atualizarPainel();
+}
+function mostrarFase(){
+ limpar();iniciarTempo();
+ const mapa={1:fase1,2:fase2,3:fase3,4:fase4,5:fase5,6:fase6,7:fase7,8:fase8,9:fase9,10:fase10,11:fase11,12:fase12,13:fase13,14:fase14,15:fase15,16:fase16,17:fase17,18:fase18,19:fase19,20:fase20,21:fase21,22:fase22,23:fase23,24:fase24,25:fase25};
+ mapa[fase]();
+}
+function proximaFase(){if(!relatorio[fase].concluida)return; if(fase<TOTAL){fase++;mostrarFase()}else finalizar()}
+function voltarFase(){if(fase>1){atualizarTempo();fase--;mostrarFase()}}
+function repetirFase(){atualizarTempo();relatorio[fase].repeticoes++;relatorio[fase].acertos=0;relatorio[fase].erros=0;relatorio[fase].concluida=false;mostrarFase()}
+function posAleatoria(el,minTop=90){
+ const a=document.getElementById('area');
+ el.style.left=(10+Math.random()*(a.clientWidth-95))+'px';
+ el.style.top=(minTop+Math.random()*(a.clientHeight-minTop-90))+'px';
+}
+
+function fase1(){
+ let falta=10; const a=document.getElementById('area');
+ a.innerHTML='<div class="instrucao">Clique na bola da Copa</div><div class="sub">Clique em 10 bolas. Faltam: <span id="falta">10</span></div>';
+ function nova(){
+   const old=document.querySelector('.alvo'); if(old)old.remove();
+   const b=document.createElement('div'); b.className='alvo'; b.textContent='⚽'; posAleatoria(b);
+   b.onclick=e=>{e.stopPropagation();falta--;acerto();document.getElementById('falta').textContent=falta;if(falta<=0){b.remove();concluir('Você clicou nas bolas!')}else nova()};
+   a.appendChild(b);
+ }
+ a.onclick=()=>erro('Clique bem em cima da bola.');
+ nova();
+}
+function fase2(){
+ let falta=7; const a=document.getElementById('area');
+ a.innerHTML='<div class="instrucao">Duplo clique na estrela</div><div class="sub">Dê 2 cliques rápidos na estrela. Faltam: <span id="falta">7</span></div>';
+ function nova(){
+   const old=document.querySelector('.estrela'); if(old)old.remove();
+   const s=document.createElement('div'); s.className='estrela'; s.textContent='⭐'; posAleatoria(s);
+   s.ondblclick=e=>{e.stopPropagation();falta--;acerto();document.getElementById('falta').textContent=falta;if(falta<=0){s.remove();concluir('Excelente duplo clique!')}else nova()};
+   s.onclick=e=>e.stopPropagation();
+   a.appendChild(s);
+ }
+ a.onclick=()=>erro('Use duplo clique na estrela.');
+ nova();
+}
+function fase3(){
+ let falta=8; const a=document.getElementById('area');
+ a.innerHTML='<div class="instrucao">Clique na bola e fuja do cartão</div><div class="sub">Clique nas bolas. Não clique no cartão vermelho. Faltam: <span id="falta">8</span></div>';
+ function novoCartao(){
+   const c=document.createElement('div'); c.className='cartao'; c.textContent='!'; posAleatoria(c);
+   c.onclick=e=>{e.stopPropagation();erro('Cartão vermelho! Clique só na bola.');posAleatoria(c)};
+   a.appendChild(c);
+ }
+ for(let i=0;i<4;i++)novoCartao();
+ function novaBola(){
+   const old=document.querySelector('.alvo'); if(old)old.remove();
+   const b=document.createElement('div'); b.className='alvo'; b.textContent='⚽'; posAleatoria(b);
+   b.onclick=e=>{e.stopPropagation();falta--;acerto();document.getElementById('falta').textContent=falta;if(falta<=0){b.remove();concluir('Você desviou dos cartões!')}else novaBola()};
+   a.appendChild(b);
+ }
+ novaBola();
+}
+const cores=[
+ {id:'verde',hex:'#20b455',emoji:'🟩'},{id:'amarelo',hex:'#ffe047',emoji:'🟨'},{id:'azul',hex:'#2274d8',emoji:'🟦'},{id:'branco',hex:'#ffffff',emoji:'⬜'},{id:'vermelho',hex:'#e54040',emoji:'🟥'}
+];
+function fase4(){
+ const seq=embaralhar([...cores]).slice(0,5); let passo=0;
+ const a=document.getElementById('area');
+ a.innerHTML='<div class="instrucao">Cores da bandeira</div><div class="sub">Clique nos quadrinhos coloridos na mesma ordem.</div><div class="coresSeq" id="seq"></div><div class="coresOpcoes" id="ops"></div>';
+ seq.forEach(c=>{
+   const q=document.createElement('div'); q.className='corQuadro pequeno'; q.style.background=c.hex; if(c.id==='branco')q.style.borderColor='#999';
+   document.getElementById('seq').appendChild(q);
+ });
+ embaralhar([...cores]).forEach(c=>{
+   const q=document.createElement('div'); q.className='corQuadro'; q.style.background=c.hex; q.dataset.id=c.id; if(c.id==='branco')q.style.borderColor='#999';
+   q.onclick=()=>{if(q.classList.contains('sel'))return;
+     if(c.id===seq[passo].id){passo++;acerto();q.classList.add('sel');q.dataset.ordem=passo;if(passo===seq.length)concluir('Você seguiu a ordem das cores!')}
+     else erro('Olhe a próxima cor da sequência.');
+   };
+   document.getElementById('ops').appendChild(q);
+ });
+}
+function fase5(){
+ const seq=embaralhar([1,2,3,4,5,6,7]).slice(0,7); let passo=0;
+ const a=document.getElementById('area');
+ a.innerHTML='<div class="instrucao">Números da torcida</div><div class="sub">Clique nos números na ordem mostrada.</div><div class="modelo" style="letter-spacing:10px">'+seq.join(' ')+'</div><div class="grade" id="nums"></div>';
+ embaralhar([...seq]).forEach(n=>{
+   const o=document.createElement('div');o.className='opcao';o.textContent=n;
+   o.onclick=()=>{if(o.classList.contains('ok'))return;if(n===seq[passo]){o.classList.add('ok');passo++;acerto();if(passo===seq.length)concluir('Você clicou nos números na ordem!')}else{ o.classList.add('err'); setTimeout(()=>o.classList.remove('err'),400); erro('Veja qual número vem agora.')}};
+   document.getElementById('nums').appendChild(o);
+ });
+}
+function fase6(){
+ dragMatch('Arraste a bola até a cesta','Leve cada bola para o espaço com a mesma cor.',
+ [{txt:'⚽',chave:'verde',cor:'#20b455'},{txt:'⚽',chave:'amarelo',cor:'#ffe047'},{txt:'⚽',chave:'azul',cor:'#2274d8'},{txt:'⚽',chave:'vermelho',cor:'#e54040'},{txt:'⚽',chave:'branco',cor:'#ffffff'}],
+ [{txt:'',chave:'verde',cor:'#20b455'},{txt:'',chave:'amarelo',cor:'#ffe047'},{txt:'',chave:'azul',cor:'#2274d8'},{txt:'',chave:'vermelho',cor:'#e54040'},{txt:'',chave:'branco',cor:'#ffffff'}],
+ 'Você arrastou as bolas pelas cores!');
+}
+function fase7(){
+ const a=document.getElementById('area'); let gols=0;
+ a.innerHTML='<div class="instrucao">Bola no gol</div><div class="sub">Arraste 5 bolas para dentro do gol.</div><div class="grid2"><div class="itens" id="bolas"></div><div class="campo"><div class="gol" id="gol">🥅<span id="placar" style="font-size:24px">0/5</span></div></div></div>';
+ for(let i=1;i<=5;i++){const p=document.createElement('div');p.className='peca';p.draggable=true;p.textContent='⚽ Bola '+i;p.dataset.chave='bola';p.addEventListener('dragstart',()=>dragEl=p);document.getElementById('bolas').appendChild(p)}
+ const gol=document.getElementById('gol'); gol.ondragover=e=>e.preventDefault(); gol.ondrop=e=>{e.preventDefault(); if(dragEl && dragEl.dataset.chave==='bola' && dragEl.style.visibility!=='hidden'){dragEl.style.visibility='hidden';gols++;acerto();document.getElementById('placar').textContent=gols+'/5';if(gols===5)concluir('Gol! Todas as bolas entraram.')}};
+}
+function fase8(){
+ dragMatch('Monte a bandeira colorida','Arraste cada quadrinho para a cor igual.',
+ [{txt:'🟩',chave:'verde'},{txt:'🟨',chave:'amarelo'},{txt:'🟦',chave:'azul'},{txt:'⬜',chave:'branco'}],
+ [{txt:'🟩',chave:'verde'},{txt:'🟨',chave:'amarelo'},{txt:'🟦',chave:'azul'},{txt:'⬜',chave:'branco'}],
+ 'Bandeira montada por cores!');
+}
+function fase9(){
+ dragMatch('Arraste números iguais','Cada número vai para seu par.',
+ [1,2,3,4,5,6].map(n=>({txt:String(n),chave:String(n)})),
+ [1,2,3,4,5,6].map(n=>({txt:String(n),chave:String(n)})),
+ 'Você juntou os números iguais!');
+}
+function fase10(){
+ const letras=embaralhar(['A','E','I','O','U','B']); const alvo=letras[0]; let ac=0;
+ const a=document.getElementById('area');
+ a.innerHTML='<div class="instrucao">Escolha a letra</div><div class="sub">Clique somente na letra grande: <strong>'+alvo+'</strong></div><div class="grade" id="letras"></div>';
+ const ops=[]; for(let i=0;i<3;i++)ops.push(alvo); letras.slice(1,5).forEach(l=>ops.push(l));
+ embaralhar(ops).forEach(l=>{
+   const o=document.createElement('div');o.className='opcao';o.textContent=l;
+   o.onclick=()=>{if(o.classList.contains('ok'))return;if(l===alvo){o.classList.add('ok');ac++;acerto();if(ac===3)concluir('Você encontrou a letra certa!')}else{ o.classList.add('err');setTimeout(()=>o.classList.remove('err'),400);erro('Essa é outra letra.')}};
+   document.getElementById('letras').appendChild(o);
+ });
+}
+function fase11(){
+ const pares=[['A','a'],['B','b'],['C','c'],['M','m'],['P','p'],['G','g']];
+ let feitos=0, selecionado=null;
+ const a=document.getElementById('area');
+ a.innerHTML='<div class="instrucao">Maiúscula e minúscula</div><div class="sub">Clique em uma letra grande e depois na pequena igual.</div><div class="grade" id="pares"></div>';
+ const ops=[]; pares.forEach((p,i)=>{ops.push({t:p[0],id:i});ops.push({t:p[1],id:i})});
+ embaralhar(ops).forEach(x=>{
+   const o=document.createElement('div');o.className='opcao';o.textContent=x.t;o.dataset.id=x.id;
+   o.onclick=()=>{if(o.classList.contains('ok'))return;
+     if(!selecionado){selecionado=o;o.style.outline='6px solid #ffe36d';return}
+     if(selecionado===o)return;
+     if(selecionado.dataset.id===o.dataset.id){selecionado.classList.add('ok');o.classList.add('ok');selecionado.style.outline='';selecionado=null;feitos++;acerto();if(feitos===pares.length)concluir('Você juntou letras grandes e pequenas!')}
+     else{const ant=selecionado; o.classList.add('err');ant.classList.add('err');setTimeout(()=>{o.classList.remove('err');ant.classList.remove('err');},400);ant.style.outline='';selecionado=null;erro('Procure a mesma letra.')}
+   };
+   document.getElementById('pares').appendChild(o);
+ });
+}
+function fase12(){digitacaoLista('Digite as letras','Digite a letra que aparece na tela.',['A','E','I','O','U','B','M']);}
+function fase13(){digitacaoLista('Digite os números','Digite o número que aparece na tela.',['1','2','3','4','5','6']);}
+function fase14(){digitacaoLista('Complete o placar','Digite o placar mostrado.',['1 X 0','2 X 1','3 X 2','0 X 0','4 X 1']);}
+function digitacaoLista(titulo,sub,lista){
+ let i=0;
+ function mostrar(){
+  const a=document.getElementById('area');
+  a.innerHTML='<div class="instrucao">'+titulo+'</div><div class="sub">'+sub+' Item '+(i+1)+' de '+lista.length+'</div><div class="digitacao"><div class="modelo">'+lista[i]+'</div><input id="campoDig" autocomplete="off"><br><br><button class="okbtn" onclick="window.verificaDig()">Conferir</button></div>';
+  const inp=document.getElementById('campoDig'); inp.focus(); inp.addEventListener('keydown',e=>{if(e.key==='Enter')window.verificaDig()});
+ }
+ window.verificaDig=function(){
+  const val=document.getElementById('campoDig').value;
+  if(norm(val)===norm(lista[i])){acerto();i++; if(i>=lista.length){concluir('Digitação concluída!')}else{feedback('<span class="bom">Certo!</span>');setTimeout(mostrar,350)}}
+  else{erro('Digite igual ao modelo.');document.getElementById('campoDig').select()}
+ };
+ mostrar();
+}
+function fase15(){
+ const a=document.getElementById('area');
+ a.innerHTML='<div class="instrucao">Selecione seu nome</div><div class="sub">Com o mouse, arraste para selecionar seu nome no quadro. Depois clique em “Conferir”.</div><div class="selecionavel" id="textoNome">'+alunoSelecionado.primeiro+'</div><div style="text-align:center"><button class="okbtn" onclick="conferirSelecaoNome()">Conferir seleção</button></div>';
+}
+function conferirSelecaoNome(){
+ const s=norm(window.getSelection().toString());
+ if(s===norm(alunoSelecionado.primeiro)){acerto();concluir('Você selecionou seu nome!')}
+ else erro('Arraste o mouse em cima do seu nome para selecionar.');
+}
+function fase16(){
+ const lista=[alunoSelecionado.primeiro];
+ digitacaoLista('Digite seu primeiro nome','Digite seu nome igual ao modelo.',lista);
+}
+function fase17(){
+ const seq=embaralhar(['A','1','B','2','M','3','P','4']).slice(0,8); let i=0;
+ const a=document.getElementById('area');
+ a.innerHTML='<div class="instrucao">Sequência final</div><div class="sub">Clique nos símbolos na ordem mostrada.</div><div class="modelo">'+seq.join(' ')+'</div><div class="grade" id="seqOps"></div>';
+ embaralhar([...seq]).forEach(x=>{
+   const o=document.createElement('div');o.className='opcao';o.textContent=x;
+   o.onclick=()=>{if(o.classList.contains('ok'))return;if(x===seq[i]){o.classList.add('ok');i++;acerto();if(i===seq.length)concluir('Sequência completa!')}else{ o.classList.add('err');setTimeout(()=>o.classList.remove('err'),400);erro('Veja qual vem agora.')}};
+   document.getElementById('seqOps').appendChild(o);
+ });
+}
+function fase18(){
+ let ac=0;
+ const desafios=['⚽','🥅','🏆','1','A','🟨','🟩','🟦'];
+ const a=document.getElementById('area');
+ a.innerHTML='<div class="instrucao">Revisão da Copa</div><div class="sub">Clique em todos os desenhos e símbolos da Copa.</div><div class="grade" id="rev"></div>';
+ embaralhar(desafios).forEach(x=>{
+   const o=document.createElement('div');o.className='opcao';o.textContent=x;
+   o.onclick=()=>{if(o.classList.contains('ok'))return;o.classList.add('ok');ac++;acerto();if(ac===desafios.length)concluir('Parabéns! Você terminou as fases principais. Agora vêm os bônus!')};
+   document.getElementById('rev').appendChild(o);
+ });
+}
+
+/* FASES BÔNUS */
+function fase19(){
+ const seq=embaralhar(['🇧🇷','🇦🇷','🇫🇷','🇯🇵','🇲🇽','🇨🇦','🇺🇾','🇲🇦']).slice(0,8); let passo=0;
+ const a=document.getElementById('area');
+ a.innerHTML='<div class="bonusAviso">⭐ Fase bônus para quem terminou rápido</div><div class="instrucao">Sequência de bandeiras</div><div class="sub">Clique nas bandeiras na mesma ordem mostrada.</div><div class="modelo" style="font-size:44px;letter-spacing:4px">'+seq.join(' ')+'</div><div class="grade" id="bandeiras"></div>';
+ embaralhar([...seq]).forEach(x=>{
+  const o=document.createElement('div');o.className='opcao';o.textContent=x;
+  o.onclick=()=>{if(o.classList.contains('ok'))return;if(x===seq[passo]){o.classList.add('ok');passo++;acerto();if(passo===seq.length)concluir('Você acertou a sequência de bandeiras!')}else{ o.classList.add('err');setTimeout(()=>o.classList.remove('err'),400);erro('Olhe qual bandeira vem agora.')}};
+  document.getElementById('bandeiras').appendChild(o);
+ });
+}
+function fase20(){
+ dragMatch('Bônus: bolas e números','Arraste a quantidade de bolas para o número igual.',
+ [{txt:'⚽',chave:'1'},{txt:'⚽⚽',chave:'2'},{txt:'⚽⚽⚽',chave:'3'},{txt:'⚽⚽⚽⚽',chave:'4'},{txt:'⚽⚽⚽⚽⚽',chave:'5'},{txt:'⚽⚽⚽⚽⚽⚽',chave:'6'},{txt:'⚽⚽⚽⚽⚽⚽⚽',chave:'7'},{txt:'⚽⚽⚽⚽⚽⚽⚽⚽',chave:'8'}],
+ ['1','2','3','4','5','6','7','8'].map(n=>({txt:n,chave:n})),
+ 'Você relacionou quantidade e número!');
+}
+function fase21(){
+ const letras=alunoSelecionado.primeiro.replace(/\s+/g,'').split('').slice(0,6);
+ let i=0;
+ const a=document.getElementById('area');
+ a.innerHTML='<div class="bonusAviso">⭐ Bônus do nome</div><div class="instrucao">Letras do seu nome</div><div class="sub">Clique nas letras na ordem do seu primeiro nome.</div><div class="modelo">'+letras.join(' ')+'</div><div class="grade" id="letrasNome"></div>';
+ embaralhar([...letras]).forEach(l=>{
+  const o=document.createElement('div');o.className='opcao';o.textContent=l;
+  o.onclick=()=>{if(o.classList.contains('ok'))return;if(l===letras[i]){o.classList.add('ok');i++;acerto();if(i===letras.length)concluir('Você clicou nas letras do seu nome!')}else{ o.classList.add('err');setTimeout(()=>o.classList.remove('err'),400);erro('Veja a próxima letra do seu nome.')}};
+  document.getElementById('letrasNome').appendChild(o);
+ });
+}
+function fase22(){
+ digitacaoLista('Bônus: copie a sequência','Copie as sequências de letras e números.',['A 1 B 2','C 3 D 4','M 5 P 6','G 7 L 8']);
+}
+function fase23(){
+ let etapa=0;
+ const a=document.getElementById('area');
+ function mostrarEscolha(){
+  a.innerHTML='<div class="bonusAviso">⭐ Bônus final de preferência</div><div class="instrucao">Escolha sua cor favorita</div><div class="sub">Clique em uma cor. Depois você vai digitar seu nome.</div><div class="coresOpcoes" id="corFav"></div>';
+  cores.forEach(c=>{
+    const q=document.createElement('div');q.className='corQuadro';q.style.background=c.hex;if(c.id==='branco')q.style.borderColor='#999';
+    q.onclick=()=>{q.classList.add('sel');acerto();etapa=1;setTimeout(mostrarNome,350)};
+    document.getElementById('corFav').appendChild(q);
+  });
+ }
+ function mostrarNome(){
+  a.innerHTML='<div class="instrucao">Agora digite seu nome</div><div class="sub">Digite seu primeiro nome mais uma vez.</div><div class="digitacao"><div class="modelo">'+alunoSelecionado.primeiro+'</div><input id="campoCorNome" autocomplete="off"><br><br><button class="okbtn" onclick="window.confereCorNome()">Conferir</button></div>';
+  document.getElementById('campoCorNome').focus();
+ }
+ window.confereCorNome=function(){
+  if(norm(document.getElementById('campoCorNome').value)===norm(alunoSelecionado.primeiro)){acerto();concluir('Cor escolhida e nome digitado!')}
+  else{erro('Digite seu nome igual ao modelo.');document.getElementById('campoCorNome').select()}
+ };
+ mostrarEscolha();
+}
+function fase24(){
+ let falta=12; const a=document.getElementById('area');
+ a.innerHTML='<div class="bonusAviso">⭐ Bônus de precisão</div><div class="instrucao">Clique nas bolinhas pequenas</div><div class="sub">As bolas estão menores. Clique com calma. Faltam: <span id="falta">12</span></div>';
+ function nova(){
+   const old=document.querySelector('.alvo'); if(old)old.remove();
+   const b=document.createElement('div'); b.className='alvo pequeno'; b.textContent='⚽'; posAleatoria(b);
+   b.onclick=e=>{e.stopPropagation();falta--;acerto();document.getElementById('falta').textContent=falta;if(falta<=0){b.remove();concluir('Você teve ótima precisão!')}else nova()};
+   a.appendChild(b);
+ }
+ a.onclick=()=>erro('Mire bem na bolinha pequena.');
+ nova();
+}
+function fase25(){
+ let ac=0, sel=null;
+ const pares=[
+  ['⚽','BOLA'],['🥅','GOL'],['🏆','TAÇA'],['1','UM'],['2','DOIS'],['A','a'],['B','b'],['🟨','AMARELO'],['🟩','VERDE'],['🟦','AZUL'],['⭐','ESTRELA'],['🚩','BANDEIRA']
+ ];
+ const a=document.getElementById('area');
+ a.innerHTML='<div class="bonusAviso">⭐ Grande final</div><div class="instrucao">Junte os pares da Copa</div><div class="sub">Clique em um desenho ou letra e depois no par correto.</div><div class="grade" id="finalPares"></div>';
+ const ops=[];
+ pares.forEach((p,i)=>{ops.push({t:p[0],id:i});ops.push({t:p[1],id:i})});
+ embaralhar(ops).forEach(x=>{
+  const o=document.createElement('div');o.className='opcao';o.textContent=x.t;o.dataset.id=x.id;
+  o.onclick=()=>{
+   if(o.classList.contains('ok'))return;
+   if(!sel){sel=o;o.style.outline='6px solid #ffe36d';return}
+   if(sel===o)return;
+   if(sel.dataset.id===o.dataset.id){sel.classList.add('ok');o.classList.add('ok');sel.style.outline='';sel=null;ac++;acerto();if(ac===pares.length)concluir('Parabéns! Você concluiu o grande final da Copa!')}
+   else{const ant=sel;o.classList.add('err');ant.classList.add('err');setTimeout(()=>{o.classList.remove('err');ant.classList.remove('err')},400);ant.style.outline='';sel=null;erro('Esse par não combina. Tente outro.')}
+  };
+  document.getElementById('finalPares').appendChild(o);
+ });
+}
+
+function dragMatch(titulo,sub,itens,dests,msg){
+ let feitos=0; const a=document.getElementById('area');
+ a.innerHTML='<div class="instrucao">'+titulo+'</div><div class="sub">'+sub+'</div><div class="grid2"><div class="itens" id="itens"></div><div class="destinos" id="destinos"></div></div>';
+ embaralhar([...itens]).forEach(it=>{
+   const p=document.createElement('div');p.className='peca';p.draggable=true;p.dataset.chave=it.chave;p.textContent=it.txt;
+   if(it.cor){p.style.background=it.cor;if(it.chave==='branco')p.style.borderColor='#999'}
+   p.addEventListener('dragstart',()=>dragEl=p);
+   document.getElementById('itens').appendChild(p);
+ });
+ dests.forEach(d=>{
+   const box=document.createElement('div');box.className='destino';box.dataset.chave=d.chave;box.textContent=d.txt;
+   if(d.cor){box.style.background=d.cor;if(d.chave==='branco')box.style.borderColor='#999'}
+   box.ondragover=e=>e.preventDefault();
+   box.ondrop=e=>{e.preventDefault();if(!dragEl||dragEl.style.visibility==='hidden'||box.classList.contains('ok'))return;
+     if(dragEl.dataset.chave===box.dataset.chave){box.classList.add('ok');box.innerHTML+='<div>'+dragEl.textContent+'</div>';dragEl.style.visibility='hidden';feitos++;acerto();if(feitos===dests.length)concluir(msg)}
+     else{box.classList.add('err');setTimeout(()=>box.classList.remove('err'),450);erro('Solte no espaço igual.')}
+   };
+   document.getElementById('destinos').appendChild(box);
+ });
+}
+function nivel(d){
+ if(d.concluida && d.erros<=1)return 'Avançado';
+ if(d.concluida && d.erros<=4)return 'Adequado';
+ if(d.concluida)return 'Em desenvolvimento';
+ return 'Precisa de apoio';
+}
+function obs(d){
+ if(nivel(d)==='Avançado')return 'Realizou com autonomia, boa atenção e precisão.';
+ if(d.nome.includes('Arraste')||d.nome.includes('Bola no gol')||d.nome.includes('bolas e números'))return 'Reforçar clicar, manter pressionado, arrastar e soltar.';
+ if(d.nome.includes('Digite')||d.nome.includes('placar')||d.nome.includes('nome')||d.nome.includes('copie'))return 'Reforçar localização das teclas, cópia do modelo e atenção ao nome.';
+ if(d.nome.includes('Duplo'))return 'Reforçar a velocidade e o ritmo do clique duplo.';
+ if(d.nome.includes('Selecione'))return 'Reforçar arrastar o mouse sobre o texto para selecionar.';
+ if(d.fase>FASES_PRINCIPAIS)return 'Fase bônus: observar autonomia, persistência e atenção após concluir o percurso principal.';
+ return 'Reforçar atenção visual e seguir a ordem solicitada.';
+}
+function finalizar(){
+ atualizarTempo();
+ document.getElementById('telaJogo').classList.add('oculto');
+ document.getElementById('telaResultado').classList.remove('oculto');
+ let totalTempo=0,totalErros=0,concluidas=0,bonusConcluidos=0;
+ const corpo=document.getElementById('corpoRelatorio');corpo.innerHTML='';
+ let niveis={'Avançado':0,'Adequado':0,'Em desenvolvimento':0,'Precisa de apoio':0};
+ for(let i=1;i<=TOTAL;i++){
+   const d=relatorio[i]; totalTempo+=d.tempo; totalErros+=d.erros; if(d.concluida)concluidas++; if(i>FASES_PRINCIPAIS&&d.concluida)bonusConcluidos++;
+   const n=nivel(d); niveis[n]++;
+   const tr=document.createElement('tr');
+   tr.innerHTML='<td>'+i+(i>FASES_PRINCIPAIS?' ⭐':'')+'</td><td>'+d.nome+(d.repeticoes?'<br><small>Repetiu '+d.repeticoes+' vez(es)</small>':'')+'</td><td>'+tempo(d.tempo)+'</td><td>'+d.acertos+' de '+metas[i]+'</td><td>'+d.erros+'</td><td><strong>'+n+'</strong></td><td>'+obs(d)+'</td>';
+   corpo.appendChild(tr);
+ }
+ const nivelFinal=pontos>=44&&totalErros<=14?'Avançado':pontos>=36?'Adequado':pontos>=26?'Em desenvolvimento':'Precisa de apoio';
+ document.getElementById('nomeResultado').textContent=alunoSelecionado.completo;
+ document.getElementById('pontuacaoFinal').textContent=pontos;
+ document.getElementById('maxPontos').textContent=TOTAL*PONTOS;
+ document.getElementById('nivelFinal').textContent=nivelFinal;
+ document.getElementById('dadosGerais').innerHTML=
+  '<p><strong>UNIVERSITAS, E-EI EF - 2026-1</strong><br>EDUC INFANTIL - INFANTIL 5 - Tarde - A<br>CAMPOS DE EXPERIÊNCIAS IV - 2º Bimestre</p>'+
+  '<p><strong>Aluno:</strong> '+alunoSelecionado.completo+'</p>'+
+  '<p><strong>Primeiro nome digitado na entrada:</strong> '+nomeDigitado+'</p>'+
+  '<p><strong>Data:</strong> '+new Date().toLocaleString('pt-BR')+'</p>'+
+  '<p><strong>Tempo total:</strong> '+tempo(totalTempo)+' · <strong>Fases concluídas:</strong> '+concluidas+' de '+TOTAL+' · <strong>Fases bônus concluídas:</strong> '+bonusConcluidos+' de 7 · <strong>Total de erros:</strong> '+totalErros+'</p>';
+ document.getElementById('sinteseProfessor').innerHTML='<strong>Síntese para o professor:</strong><br>Avançado: '+niveis['Avançado']+' fase(s). Adequado: '+niveis['Adequado']+' fase(s). Em desenvolvimento: '+niveis['Em desenvolvimento']+' fase(s). Precisa de apoio: '+niveis['Precisa de apoio']+' fase(s). As fases com estrela são bônus para ampliar o tempo de prática dos alunos mais rápidos.';
+}
+function reiniciarTudo(){
+ document.getElementById('telaResultado').classList.add('oculto');
+ document.getElementById('telaInicio').classList.remove('oculto');
+ alunoSelecionado=null;nomeDigitado='';document.getElementById('btnAbrirNome').disabled=true;
+ document.querySelectorAll('.aluno').forEach(x=>x.classList.remove('sel'));
+}
+document.getElementById('totalFases').textContent=TOTAL;
+montarAlunos();
+</script>
+</body>
+</html>
